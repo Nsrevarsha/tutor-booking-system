@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compass — Tutor Booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Sora',sans-serif;background:#f7f5f2;color:#1a1814;min-height:100vh;font-size:14px}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:400;line-height:1.2}
+
+/* PAGE SYSTEM */
+.page{display:none}
+.page.show{display:block}
+#pgLanding{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 20px;background:#f7f5f2}
+
+/* LANDING */
+.land-logo{font-family:'Fraunces',serif;font-size:64px;color:#1a1814;letter-spacing:-2px;margin-bottom:4px}
+.land-logo em{color:#b8860b;font-style:italic}
+.land-tagline{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#9a8f7a;margin-bottom:50px}
+.land-heading{font-family:'Fraunces',serif;font-size:28px;text-align:center;margin-bottom:10px}
+.land-sub{font-size:13px;color:#8a7f6a;text-align:center;max-width:380px;margin-bottom:44px;line-height:1.7}
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:40px;width:100%;max-width:520px}
+.role-btn{border:1.5px solid #e0dbd2;background:#fff;border-radius:14px;padding:24px 16px;cursor:pointer;text-align:center;transition:all .2s;font-family:inherit}
+.role-btn:hover{border-color:#b8860b;box-shadow:0 4px 20px rgba(184,134,11,.15);transform:translateY(-2px)}
+.role-btn .ri{font-size:28px;margin-bottom:8px}
+.role-btn .rl{font-family:'Fraunces',serif;font-size:17px;color:#1a1814;display:block;margin-bottom:3px}
+.role-btn .rh{font-size:11px;color:#9a8f7a}
+.land-or{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c0b8a8;margin-bottom:18px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:9px;border:1.5px solid transparent;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-primary{background:#1a1814;color:#fff;border-color:#1a1814}.btn-primary:hover{background:#2d2820}
+.btn-gold{background:#b8860b;color:#fff;border-color:#b8860b}.btn-gold:hover{background:#9a720a}
+.btn-outline{background:#fff;color:#1a1814;border-color:#d8d2c8}.btn-outline:hover{border-color:#1a1814}
+.btn-green{background:#2e7d32;color:#fff}.btn-green:hover{background:#1b5e20}
+.btn-red{background:#c62828;color:#fff}.btn-red:hover{background:#b71c1c}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:7px}
+.btn-xs{padding:4px 10px;font-size:11px;border-radius:6px}
+.btn-full{width:100%}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;background:rgba(26,24,20,.5);backdrop-filter:blur(3px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:18px;padding:34px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.2);position:relative;max-height:90vh;overflow-y:auto}
+.modal-lg{max-width:520px}
+.mc{position:absolute;top:13px;right:15px;background:none;border:none;font-size:18px;cursor:pointer;color:#9a8f7a;line-height:1}
+.mc:hover{color:#1a1814}
+.modal h2{margin-bottom:4px}
+.msub{color:#8a7f6a;font-size:12px;margin-bottom:22px}
+
+/* FORMS */
+.fg{margin-bottom:15px}
+.fg label{display:block;font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:#8a7f6a;margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 13px;border:1.5px solid #e0dbd2;border-radius:8px;font-family:inherit;font-size:13px;color:#1a1814;background:#fff;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#b8860b}
+.fg textarea{resize:vertical;min-height:74px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ferr{color:#c62828;font-size:12px;margin-top:8px;text-align:center}
+.demo-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.dpill{background:#f7f5f2;border:1px solid #e0dbd2;border-radius:6px;padding:5px;font-size:11px;cursor:pointer;font-family:inherit;color:#5a5040;text-align:center}
+.dpill:hover{border-color:#b8860b;color:#b8860b}
+
+/* APP SHELL */
+.app-shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.sidebar{background:#fff;border-right:1px solid #ece8e0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-logo{padding:20px;border-bottom:1px solid #ece8e0;font-family:'Fraunces',serif;font-size:22px;color:#1a1814}
+.sb-logo em{color:#b8860b;font-style:italic}
+.sb-user{padding:13px 20px;border-bottom:1px solid #ece8e0}
+.sb-name{font-weight:600;font-size:13px}
+.sb-role{font-size:10px;color:#b8860b;text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+.sb-nav{flex:1;padding:8px 0}
+.ni-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;font-size:13px;color:#7a7265;border-left:3px solid transparent;transition:all .15s}
+.ni-item:hover{color:#1a1814;background:#faf8f4}
+.ni-item.active{color:#1a1814;background:#fdf9f0;border-left-color:#b8860b;font-weight:500}
+.ni{width:18px;text-align:center;font-size:15px}
+.sb-foot{padding:14px 20px;border-top:1px solid #ece8e0}
+.sb-foot button{background:none;border:none;font-family:inherit;font-size:12px;color:#9a8f7a;cursor:pointer;display:flex;align-items:center;gap:6px}
+.sb-foot button:hover{color:#c62828}
+.content{padding:30px;max-width:1000px}
+
+/* SUB PAGES */
+.sp{display:none}
+.sp.show{display:block}
+
+/* PAGE HEADER */
+.ph{margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ph h1{font-size:26px}
+.ph p{font-size:12px;color:#8a7f6a;margin-top:3px}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:13px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid #ece8e0;border-radius:12px;padding:17px 15px}
+.stat-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9a8f7a;margin-bottom:6px}
+.stat-val{font-family:'Fraunces',serif;font-size:30px;line-height:1;color:#1a1814}
+.stat-note{font-size:11px;color:#9a8f7a;margin-top:3px}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #ece8e0;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.ch{padding:13px 18px;border-bottom:1px solid #ece8e0;display:flex;align-items:center;justify-content:space-between}
+.ch h3{font-size:15px}
+.cb{padding:17px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#9a8f7a;padding:10px 13px;border-bottom:1px solid #ece8e0;font-weight:600;font-family:'Sora',sans-serif}
+td{padding:11px 13px;border-bottom:1px solid #f5f2ee;font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fdfcfa}
+.abtns{display:flex;gap:5px;align-items:center}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.b-pending{background:#fff8e1;color:#f57f17}
+.b-approved{background:#e8f5e9;color:#2e7d32}
+.b-rejected{background:#ffebee;color:#c62828}
+.b-upcoming{background:#e3f2fd;color:#1565c0}
+.b-completed{background:#e8f5e9;color:#2e7d32}
+.b-cancelled{background:#fce4ec;color:#ad1457}
+
+/* TUTOR CARDS */
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tc{background:#fff;border:1px solid #ece8e0;border-radius:12px;padding:18px;cursor:pointer;transition:all .2s}
+.tc:hover{box-shadow:0 6px 24px rgba(0,0,0,.1);transform:translateY(-2px)}
+.tc-av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:17px;color:#fff;margin-bottom:10px}
+.tc-name{font-family:'Fraunces',serif;font-size:17px;margin-bottom:1px}
+.tc-subj{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9a8f7a;margin-bottom:5px}
+.tc-stars{color:#b8860b;font-size:12px;margin-bottom:6px}
+.tc-bio{font-size:12px;color:#7a7265;line-height:1.5;margin-bottom:9px}
+.tc-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.tag{background:#f5f2ee;color:#7a7265;padding:2px 7px;border-radius:4px;font-size:10px}
+.tc-foot{display:flex;align-items:center;justify-content:space-between}
+.tc-rate{font-size:15px;font-weight:600}
+.tc-rate span{font-size:11px;font-weight:400;color:#9a8f7a}
+
+/* SEARCH */
+.sbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.sbar input,.sbar select{padding:9px 12px;border:1.5px solid #e0dbd2;border-radius:8px;font-family:inherit;font-size:13px;color:#1a1814;background:#fff;outline:none;transition:border-color .2s}
+.sbar input:focus,.sbar select:focus{border-color:#b8860b}
+.sbar input{flex:1;min-width:180px}
+
+/* TABS */
+.tabs{display:flex;border-bottom:2px solid #ece8e0;margin-bottom:20px}
+.tab{padding:9px 18px;font-size:13px;color:#9a8f7a;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.tab:hover{color:#1a1814}
+.tab.active{color:#1a1814;border-bottom-color:#b8860b;font-weight:500}
+
+/* SLOTS */
+.sg{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.slot{padding:7px 13px;border:1.5px solid #e0dbd2;border-radius:7px;font-size:12px;cursor:pointer;transition:all .15s;background:#fff}
+.slot:hover{border-color:#b8860b}
+.slot.sel{border-color:#b8860b;background:#b8860b;color:#fff}
+.slot.taken{opacity:.4;cursor:not-allowed;text-decoration:line-through;background:#f5f2ee}
+
+/* ROW ITEMS */
+.ri{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f5f2ee}
+.ri:last-child{border-bottom:none}
+.ri-main{font-size:13px;font-weight:500}
+.ri-sub{font-size:11px;color:#9a8f7a;margin-top:2px}
+
+/* VALIDATION BANNER */
+.vb{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:10px;margin-bottom:22px;border:1px solid}
+.vb.pending{background:#fff8e1;border-color:#ffe082}
+.vb.approved{background:#e8f5e9;border-color:#a5d6a7}
+.vb.rejected{background:#ffebee;border-color:#ef9a9a}
+.vb-icon{font-size:22px}
+.vb-text strong{display:block;font-size:13px;margin-bottom:2px}
+.vb-text small{font-size:11px;color:#7a7265}
+
+/* PROFILE */
+.av-lg{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:25px;color:#fff;margin:0 auto 12px}
+.pg{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 20px;color:#9a8f7a}
+.empty .ei{font-size:38px;margin-bottom:10px}
+.empty p{font-size:13px}
+
+/* TOASTS */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:7px}
+.toast{background:#1a1814;color:#fff;padding:11px 16px;border-radius:9px;font-size:12px;max-width:280px;box-shadow:0 4px 20px rgba(0,0,0,.25);animation:tin .3s ease}
+.toast.ok{border-left:3px solid #4caf50}
+.toast.info{border-left:3px solid #b8860b}
+.toast.err{border-left:3px solid #ef5350}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* NOTIFS */
+.nl{display:flex;flex-direction:column;gap:8px}
+.nitem{background:#faf8f4;border-radius:8px;padding:10px 12px;display:flex;gap:10px;font-size:12px;line-height:1.5}
+.nicon{font-size:15px;flex-shrink:0}
+.ntime{font-size:10px;color:#9a8f7a;margin-top:2px}
+.dot{width:7px;height:7px;background:#ef5350;border-radius:50%;display:inline-block;margin-left:4px;vertical-align:middle}
+
+/* MOBILE */
+.ham{display:none;position:fixed;top:13px;left:13px;z-index:300;background:#1a1814;border:none;color:#fff;width:38px;height:38px;border-radius:8px;font-size:16px;cursor:pointer;align-items:center;justify-content:center}
+.moverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200}
+
+/* utils */
+.tg-gold{color:#b8860b}
+.tg-green{color:#2e7d32}
+.tg-red{color:#c62828}
+.tg-muted{color:#9a8f7a}
+.sep{border:none;border-top:1px solid #ece8e0;margin:18px 0}
+.lnk{color:#b8860b;cursor:pointer}.lnk:hover{text-decoration:underline}
+
+@media(max-width:768px){
+  .app-shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:220px;z-index:250;transform:translateX(-100%);transition:transform .3s}
+  .sidebar.open{transform:translateX(0)}
+  .moverlay.open{display:block}
+  .ham{display:flex}
+  .content{padding:18px 14px;padding-top:58px}
+  .two-col,.pg{grid-template-columns:1fr}
+  .tg{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .frow{grid-template-columns:1fr}
+  .role-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="toasts"></div>
+<button class="ham" id="ham" onclick="toggleSb()">☰</button>
+<div class="moverlay" id="mo" onclick="toggleSb()"></div>
+
+<!-- ═══════════════════════════
+     LANDING
+═══════════════════════════ -->
+<div id="pgLanding" class="page show" style="display:flex">
+  <div class="land-logo">Com<em>pass</em></div>
+  <p class="land-tagline">Tutor Booking Platform</p>
+  <h2 class="land-heading">Learn from the best,<br>on your schedule.</h2>
+  <p class="land-sub">Book expert tutors, manage sessions, and track your learning — all in one elegant platform.</p>
+  <p style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#c0b8a8;margin-bottom:16px">Quick demo access</p>
+  <div class="role-grid">
+    <button class="role-btn" onclick="quickLogin('student')"><div class="ri">🎓</div><span class="rl">Student</span><span class="rh">Browse &amp; book tutors</span></button>
+    <button class="role-btn" onclick="quickLogin('tutor')"><div class="ri">✦</div><span class="rl">Tutor</span><span class="rh">Manage sessions</span></button>
+    <button class="role-btn" onclick="quickLogin('admin')"><div class="ri">⚙️</div><span class="rl">Admin</span><span class="rh">Validate &amp; oversee</span></button>
+  </div>
+  <p class="land-or">— or sign in manually —</p>
+  <div style="display:flex;gap:10px;margin-top:4px">
+    <button class="btn btn-outline" onclick="openOv('ovLogin')">Sign In</button>
+    <button class="btn btn-gold" onclick="openOv('ovRegister')">Create Account</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     LOGIN OVERLAY
+═══════════════════════════ -->
+<div class="overlay" id="ovLogin">
+  <div class="modal">
+    <button class="mc" onclick="closeOv('ovLogin')">✕</button>
+    <h2>Sign In</h2>
+    <p class="msub">Welcome back to Compass</p>
+    <div class="fg"><label>Email</label><input id="liE" type="email" placeholder="you@example.com"></div>
+    <div class="fg"><label>Password</label><input id="liP" type="password" placeholder="••••••••"></div>
+    <div id="liErr" class="ferr"></div>
+    <button class="btn btn-primary btn-full" style="margin-top:6px" onclick="doLogin()">Sign In</button>
+    <p style="font-size:12px;color:#9a8f7a;text-align:center;margin-top:12px">No account? <span class="lnk" onclick="closeOv('ovLogin');openOv('ovRegister')">Register</span></p>
+    <hr class="sep" style="margin:14px 0">
+    <p style="font-size:11px;color:#9a8f7a;margin-bottom:6px">Fill demo credentials:</p>
+    <div class="demo-pills">
+      <button class="dpill" onclick="fillLI('student@demo.com','pass123')">🎓 Student</button>
+      <button class="dpill" onclick="fillLI('tutor@demo.com','pass123')">✦ Tutor</button>
+      <button class="dpill" onclick="fillLI('admin@demo.com','pass123')">⚙️ Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     REGISTER OVERLAY
+═══════════════════════════ -->
+<div class="overlay" id="ovRegister">
+  <div class="modal modal-lg">
+    <button class="mc" onclick="closeOv('ovRegister')">✕</button>
+    <h2>Create Account</h2>
+    <p class="msub">Join Compass as a student or tutor</p>
+    <div class="frow">
+      <div class="fg"><label>First Name</label><input id="rgF" type="text" placeholder="Jane"></div>
+      <div class="fg"><label>Last Name</label><input id="rgL" type="text" placeholder="Smith"></div>
+    </div>
+    <div class="fg"><label>Email</label><input id="rgE" type="email" placeholder="you@example.com"></div>
+    <div class="fg"><label>Password</label><input id="rgP" type="password" placeholder="Min 6 characters"></div>
+    <div class="fg"><label>I am a</label>
+      <select id="rgR" onchange="toggleTF()">
+        <option value="student">Student</option>
+        <option value="tutor">Tutor</option>
+      </select>
+    </div>
+    <div id="tutFlds" style="display:none">
+      <div class="fg"><label>Subject / Expertise</label><input id="rgS" type="text" placeholder="e.g. Mathematics, Physics"></div>
+      <div class="frow">
+        <div class="fg"><label>Hourly Rate (₹)</label><input id="rgRate" type="number" placeholder="500"></div>
+        <div class="fg"><label>Experience (yrs)</label><input id="rgExp" type="number" placeholder="3"></div>
+      </div>
+      <div class="fg"><label>Bio</label><textarea id="rgBio" placeholder="Tell students about yourself..."></textarea></div>
+    </div>
+    <div id="rgErr" class="ferr"></div>
+    <button class="btn btn-primary btn-full" style="margin-top:6px" onclick="doRegister()">Create Account</button>
+    <p style="font-size:12px;color:#9a8f7a;text-align:center;margin-top:12px">Already registered? <span class="lnk" onclick="closeOv('ovRegister');openOv('ovLogin')">Sign In</span></p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     BOOK OVERLAY
+═══════════════════════════ -->
+<div class="overlay" id="ovBook">
+  <div class="modal">
+    <button class="mc" onclick="closeOv('ovBook')">✕</button>
+    <h2 id="bkTitle">Book Session</h2>
+    <p class="msub" id="bkSub">Select date and time</p>
+    <div class="fg"><label>Date</label><input id="bkDate" type="date" oninput="loadSlots()"></div>
+    <div class="fg"><label>Time Slot</label><div class="sg" id="sg"><p class="tg-muted" style="font-size:12px">Pick a date first</p></div></div>
+    <div class="fg"><label>Topic / Notes (optional)</label><textarea id="bkNotes" placeholder="What do you need help with?"></textarea></div>
+    <div id="bkErr" class="ferr"></div>
+    <button class="btn btn-gold btn-full" style="margin-top:6px" onclick="confirmBook()">Confirm Booking</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     STUDENT APP
+═══════════════════════════ -->
+<div id="pgStudent" class="page">
+  <div class="app-shell">
+    <aside class="sidebar" id="sbS">
+      <div class="sb-logo">Com<em>pass</em></div>
+      <div class="sb-user"><div class="sb-name" id="sName">—</div><div class="sb-role">Student</div></div>
+      <nav class="sb-nav">
+        <div class="ni-item active" onclick="sGo('sDash',this)"><span class="ni">🏠</span>Dashboard</div>
+        <div class="ni-item" onclick="sGo('sBrowse',this)"><span class="ni">🔍</span>Browse Tutors</div>
+        <div class="ni-item" onclick="sGo('sBooks',this)"><span class="ni">📅</span>My Bookings</div>
+        <div class="ni-item" onclick="sGo('sProf',this)"><span class="ni">👤</span>Profile</div>
+      </nav>
+      <div class="sb-foot"><button onclick="logout()">⬅ Sign Out</button></div>
+    </aside>
+    <div class="content">
+      <div id="sDash" class="sp show">
+        <div class="ph"><div><h1 id="sGreet">Welcome!</h1><p>Your learning at a glance.</p></div></div>
+        <div class="stats-row" id="sStats"></div>
+        <div class="two-col">
+          <div class="card"><div class="ch"><h3>Upcoming Sessions</h3></div><div class="cb" id="sUp"></div></div>
+          <div class="card"><div class="ch"><h3>Notifications</h3></div><div class="cb" id="sNotif"></div></div>
+        </div>
+      </div>
+      <div id="sBrowse" class="sp">
+        <div class="ph"><div><h1>Browse Tutors</h1><p>Find your perfect tutor.</p></div></div>
+        <div class="sbar">
+          <input id="srQ" type="text" placeholder="🔍 Search by name or subject..." oninput="renderTutors()">
+          <select id="srSub" onchange="renderTutors()"><option value="">All Subjects</option></select>
+          <select id="srSort" onchange="renderTutors()"><option value="">Sort By</option><option value="pa">Price ↑</option><option value="pd">Price ↓</option></select>
+        </div>
+        <div class="tg" id="tutGrid"></div>
+      </div>
+      <div id="sBooks" class="sp">
+        <div class="ph"><div><h1>My Bookings</h1><p>All your sessions.</p></div></div>
+        <div class="tabs"><div class="tab active" onclick="sBkTab('upcoming',this)">Upcoming</div><div class="tab" onclick="sBkTab('completed',this)">Completed</div><div class="tab" onclick="sBkTab('all',this)">All</div></div>
+        <div class="card"><div class="tw"><table><thead><tr><th>Tutor</th><th>Subject</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead><tbody id="sBkTb"></tbody></table></div></div>
+      </div>
+      <div id="sProf" class="sp">
+        <div class="ph"><h1>My Profile</h1></div>
+        <div class="pg">
+          <div class="card"><div class="cb" style="text-align:center">
+            <div class="av-lg" id="sAv"></div>
+            <div style="font-family:'Fraunces',serif;font-size:19px" id="sPName"></div>
+            <div class="tg-muted" style="font-size:12px;margin-top:2px" id="sPEmail"></div>
+            <span class="badge b-upcoming" style="margin-top:8px;display:inline-block">Student</span>
+          </div></div>
+          <div class="card"><div class="ch"><h3>Edit Profile</h3></div><div class="cb">
+            <div class="frow"><div class="fg"><label>First Name</label><input id="sEF" type="text"></div><div class="fg"><label>Last Name</label><input id="sEL" type="text"></div></div>
+            <div class="fg"><label>Email</label><input id="sEE" type="email"></div>
+            <div class="fg"><label>Phone</label><input id="sEPh" type="text" placeholder="+91 98765 43210"></div>
+            <button class="btn btn-primary" onclick="saveSP()">Save Changes</button>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     TUTOR APP
+═══════════════════════════ -->
+<div id="pgTutor" class="page">
+  <div class="app-shell">
+    <aside class="sidebar" id="sbT">
+      <div class="sb-logo">Com<em>pass</em></div>
+      <div class="sb-user"><div class="sb-name" id="tName">—</div><div class="sb-role">Tutor</div></div>
+      <nav class="sb-nav">
+        <div class="ni-item active" onclick="tGo('tDash',this)"><span class="ni">🏠</span>Dashboard</div>
+        <div class="ni-item" onclick="tGo('tReqs',this)"><span class="ni">📨</span>Requests<span class="dot" id="rDot" style="display:none"></span></div>
+        <div class="ni-item" onclick="tGo('tSess',this)"><span class="ni">📅</span>Sessions</div>
+        <div class="ni-item" onclick="tGo('tEarn',this)"><span class="ni">💰</span>Earnings</div>
+        <div class="ni-item" onclick="tGo('tProf',this)"><span class="ni">👤</span>Profile</div>
+      </nav>
+      <div class="sb-foot"><button onclick="logout()">⬅ Sign Out</button></div>
+    </aside>
+    <div class="content">
+      <div id="tDash" class="sp show">
+        <div class="ph"><div><h1>Tutor Dashboard</h1><p>Your sessions at a glance.</p></div></div>
+        <div id="tValBan"></div>
+        <div class="stats-row" id="tStats"></div>
+        <div class="two-col">
+          <div class="card"><div class="ch"><h3>Pending Requests</h3></div><div class="cb" id="tPend"></div></div>
+          <div class="card"><div class="ch"><h3>Upcoming Sessions</h3></div><div class="cb" id="tUp"></div></div>
+        </div>
+      </div>
+      <div id="tReqs" class="sp">
+        <div class="ph"><div><h1>Booking Requests</h1><p>Accept or decline from students.</p></div></div>
+        <div class="card"><div class="tw"><table><thead><tr><th>Student</th><th>Date</th><th>Time</th><th>Topic</th><th>Status</th><th>Action</th></tr></thead><tbody id="tReqTb"></tbody></table></div></div>
+      </div>
+      <div id="tSess" class="sp">
+        <div class="ph"><h1>My Sessions</h1></div>
+        <div class="tabs"><div class="tab active" onclick="tSTab('upcoming',this)">Upcoming</div><div class="tab" onclick="tSTab('completed',this)">Completed</div></div>
+        <div class="card"><div class="tw"><table><thead><tr><th>Student</th><th>Date</th><th>Time</th><th>Topic</th><th>Status</th><th>Earnings</th></tr></thead><tbody id="tSessTb"></tbody></table></div></div>
+      </div>
+      <div id="tEarn" class="sp">
+        <div class="ph"><h1>Earnings</h1></div>
+        <div class="stats-row" id="tEStats"></div>
+        <div class="card"><div class="ch"><h3>Transaction History</h3></div><div class="cb" id="tEList"></div></div>
+      </div>
+      <div id="tProf" class="sp">
+        <div class="ph"><h1>My Profile</h1></div>
+        <div class="pg">
+          <div class="card"><div class="cb" style="text-align:center">
+            <div class="av-lg" id="tAv"></div>
+            <div style="font-family:'Fraunces',serif;font-size:19px" id="tPName"></div>
+            <div class="tg-muted" style="font-size:12px;margin-top:2px" id="tPSubj"></div>
+            <div id="tPBadge" style="margin-top:8px"></div>
+          </div></div>
+          <div class="card"><div class="ch"><h3>Edit Profile</h3></div><div class="cb">
+            <div class="frow"><div class="fg"><label>First Name</label><input id="tEF" type="text"></div><div class="fg"><label>Last Name</label><input id="tEL" type="text"></div></div>
+            <div class="fg"><label>Subject</label><input id="tES" type="text"></div>
+            <div class="frow"><div class="fg"><label>Hourly Rate (₹)</label><input id="tER" type="number"></div><div class="fg"><label>Experience (yrs)</label><input id="tEX" type="number"></div></div>
+            <div class="fg"><label>Bio</label><textarea id="tEB"></textarea></div>
+            <div class="fg"><label>Tags (comma separated)</label><input id="tET" type="text" placeholder="IIT-JEE, NEET, CBSE"></div>
+            <button class="btn btn-primary" onclick="saveTProf()">Save Changes</button>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     ADMIN APP
+═══════════════════════════ -->
+<div id="pgAdmin" class="page">
+  <div class="app-shell">
+    <aside class="sidebar" id="sbA">
+      <div class="sb-logo">Com<em>pass</em></div>
+      <div class="sb-user"><div class="sb-name">Admin</div><div class="sb-role">Administrator</div></div>
+      <nav class="sb-nav">
+        <div class="ni-item active" onclick="aGo('aDash',this)"><span class="ni">🏠</span>Dashboard</div>
+        <div class="ni-item" onclick="aGo('aVal',this)"><span class="ni">✅</span>Tutor Validation<span class="dot" id="aDot"></span></div>
+        <div class="ni-item" onclick="aGo('aTuts',this)"><span class="ni">👨‍🏫</span>All Tutors</div>
+        <div class="ni-item" onclick="aGo('aStus',this)"><span class="ni">🎓</span>All Students</div>
+        <div class="ni-item" onclick="aGo('aBks',this)"><span class="ni">📋</span>All Bookings</div>
+      </nav>
+      <div class="sb-foot"><button onclick="logout()">⬅ Sign Out</button></div>
+    </aside>
+    <div class="content">
+      <div id="aDash" class="sp show">
+        <div class="ph"><div><h1>Admin Overview</h1><p>Platform health at a glance.</p></div></div>
+        <div class="stats-row" id="aStats"></div>
+        <div class="two-col">
+          <div class="card"><div class="ch"><h3>Pending Approvals</h3></div><div class="cb" id="aPend"></div></div>
+          <div class="card"><div class="ch"><h3>Recent Bookings</h3></div><div class="cb" id="aRecent"></div></div>
+        </div>
+      </div>
+      <div id="aVal" class="sp">
+        <div class="ph"><div><h1>Tutor Validation</h1><p>Review and approve applications.</p></div></div>
+        <div class="card"><div class="tw"><table><thead><tr><th>Name</th><th>Subject</th><th>Rate</th><th>Exp</th><th>Bio</th><th>Status</th><th>Action</th></tr></thead><tbody id="aValTb"></tbody></table></div></div>
+      </div>
+      <div id="aTuts" class="sp">
+        <div class="ph"><h1>All Tutors</h1></div>
+        <div class="card"><div class="tw"><table><thead><tr><th>Name</th><th>Subject</th><th>Rate</th><th>Sessions</th><th>Earnings</th><th>Status</th><th>Action</th></tr></thead><tbody id="aTutTb"></tbody></table></div></div>
+      </div>
+      <div id="aStus" class="sp">
+        <div class="ph"><h1>All Students</h1></div>
+        <div class="card"><div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Bookings</th><th>Joined</th></tr></thead><tbody id="aStuTb"></tbody></table></div></div>
+      </div>
+      <div id="aBks" class="sp">
+        <div class="ph"><h1>All Bookings</h1></div>
+        <div class="card"><div class="tw"><table><thead><tr><th>Student</th><th>Tutor</th><th>Subject</th><th>Date</th><th>Time</th><th>Status</th></tr></thead><tbody id="aBkTb"></tbody></table></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  DATA
+// ═══════════════════════════════════
+const PAL=['#1565c0','#b8860b','#2e7d32','#c62828','#6a1b9a','#00695c','#4e342e','#37474f'];
+function ago(n){const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().split('T')[0];}
+function ahead(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().split('T')[0];}
+
+const DB={
+  users:[
+    {id:'u1',email:'student@demo.com',pw:'pass123',role:'student',first:'Alex',last:'Chen',phone:'',joined:ago(30),ci:0},
+    {id:'u2',email:'tutor@demo.com',pw:'pass123',role:'tutor',first:'Priya',last:'Sharma',phone:'',joined:ago(60),ci:1,sub:'Mathematics',rate:600,exp:5,bio:'IIT Bombay graduate with 5 years teaching JEE and advanced calculus. 200+ students mentored.',tags:['IIT-JEE','CBSE','Calculus'],vs:'approved'},
+    {id:'u3',email:'admin@demo.com',pw:'pass123',role:'admin',first:'Admin',last:'',phone:'',joined:ago(90),ci:7},
+    {id:'u4',email:'rahul@demo.com',pw:'pass123',role:'tutor',first:'Rahul',last:'Verma',phone:'',joined:ago(45),ci:0,sub:'Physics',rate:500,exp:3,bio:'MSc Physics from Delhi University. NEET and board exam specialist with 95%+ success rate.',tags:['NEET','CBSE','JEE'],vs:'approved'},
+    {id:'u5',email:'ananya@demo.com',pw:'pass123',role:'tutor',first:'Ananya',last:'Iyer',phone:'',joined:ago(20),ci:2,sub:'Chemistry',rate:550,exp:4,bio:'PhD candidate at IISc. Making organic chemistry accessible and fun for NEET aspirants.',tags:['NEET','Organic Chem'],vs:'pending'},
+    {id:'u6',email:'deepak@demo.com',pw:'pass123',role:'tutor',first:'Deepak',last:'Nair',phone:'',joined:ago(10),ci:3,sub:'English Literature',rate:400,exp:7,bio:'Published author and ex-school teacher. Creative writing and literature analysis.',tags:['CBSE','ICSE','Writing'],vs:'rejected'},
+    {id:'u7',email:'meera@demo.com',pw:'pass123',role:'student',first:'Meera',last:'Patel',phone:'',joined:ago(15),ci:4},
+  ],
+  bookings:[
+    {id:'b1',sid:'u1',tid:'u2',date:ahead(2),time:'10:00 AM',status:'upcoming',notes:'Integral calculus revision',created:ago(2)},
+    {id:'b2',sid:'u1',tid:'u4',date:ahead(5),time:'3:00 PM',status:'upcoming',notes:'Electrostatics chapter',created:ago(1)},
+    {id:'b3',sid:'u1',tid:'u2',date:ago(10),time:'11:00 AM',status:'completed',notes:'Differentiation basics',created:ago(15)},
+    {id:'b4',sid:'u7',tid:'u2',date:ahead(3),time:'4:00 PM',status:'upcoming',notes:'Trigonometry',created:ago(1)},
+    {id:'b5',sid:'u7',tid:'u4',date:ago(5),time:'2:00 PM',status:'completed',notes:'Optics',created:ago(8)},
+  ],
+  _n:100, nid(){return 'x'+(++this._n);}
+};
+
+const SLOTS=['9:00 AM','10:00 AM','11:00 AM','12:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM'];
+let CU=null,bkTid=null,bkSlot=null,sBkF='upcoming',tSF='upcoming';
+
+// ═══════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════
+const U=id=>DB.users.find(u=>u.id===id);
+function fmtD(s){if(!s)return'—';const d=new Date(s+'T00:00:00');return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+function init(u){return((u.first||'?')[0]+(u.last?.[0]||'')).toUpperCase();}
+function color(u){return PAL[u.ci||0]||'#1565c0';}
+
+function toast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className='toast '+type;
+  el.textContent=msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>el.remove(),3400);
+}
+function emptyHtml(icon,msg){return`<div class="empty"><div class="ei">${icon}</div><p>${msg}</p></div>`;}
+
+// ═══════════════════════════════════
+//  OVERLAY
+// ═══════════════════════════════════
+function openOv(id){document.getElementById(id).classList.add('show');}
+function closeOv(id){document.getElementById(id).classList.remove('show');}
+
+// ═══════════════════════════════════
+//  PAGES
+// ═══════════════════════════════════
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>{p.style.display='none';p.classList.remove('show');});
+  const pg=document.getElementById(id);
+  pg.classList.add('show');
+  pg.style.display = (id==='pgLanding')?'flex':'block';
+}
+
+// ═══════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════
+function fillLI(e,p){document.getElementById('liE').value=e;document.getElementById('liP').value=p;}
+
+function doLogin(){
+  const e=document.getElementById('liE').value.trim();
+  const p=document.getElementById('liP').value;
+  document.getElementById('liErr').textContent='';
+  const u=DB.users.find(x=>x.email===e&&x.pw===p);
+  if(!u){document.getElementById('liErr').textContent='Wrong email or password.';return;}
+  CU=u; closeOv('ovLogin'); launch();
+}
+
+function doRegister(){
+  const f=document.getElementById('rgF').value.trim();
+  const l=document.getElementById('rgL').value.trim();
+  const e=document.getElementById('rgE').value.trim();
+  const p=document.getElementById('rgP').value;
+  const r=document.getElementById('rgR').value;
+  document.getElementById('rgErr').textContent='';
+  if(!f||!e||!p){document.getElementById('rgErr').textContent='Please fill all required fields.';return;}
+  if(p.length<6){document.getElementById('rgErr').textContent='Password must be at least 6 characters.';return;}
+  if(DB.users.find(u=>u.email===e)){document.getElementById('rgErr').textContent='Email already registered.';return;}
+  const nu={id:DB.nid(),email:e,pw:p,role:r,first:f,last:l,phone:'',joined:ago(0),ci:Math.floor(Math.random()*PAL.length)};
+  if(r==='tutor'){nu.sub=document.getElementById('rgS').value||'General';nu.rate=parseInt(document.getElementById('rgRate').value)||500;nu.exp=parseInt(document.getElementById('rgExp').value)||1;nu.bio=document.getElementById('rgBio').value||'';nu.tags=[];nu.vs='pending';}
+  DB.users.push(nu); CU=nu; closeOv('ovRegister'); launch(); toast('Account created! Welcome 🎉','ok');
+}
+
+function toggleTF(){document.getElementById('tutFlds').style.display=document.getElementById('rgR').value==='tutor'?'block':'none';}
+
+function quickLogin(role){const map={student:'u1',tutor:'u2',admin:'u3'};CU=U(map[role]);launch();}
+
+function launch(){
+  if(CU.role==='student'){showPage('pgStudent');initStu();}
+  else if(CU.role==='tutor'){showPage('pgTutor');initTut();}
+  else{showPage('pgAdmin');initAdm();}
+}
+
+function logout(){CU=null;showPage('pgLanding');}
+
+// ═══════════════════════════════════
+//  SIDEBAR MOBILE
+// ═══════════════════════════════════
+function toggleSb(){
+  ['sbS','sbT','sbA'].forEach(id=>{const el=document.getElementById(id);if(el&&el.closest('.page.show'))el.classList.toggle('open');});
+  document.getElementById('mo').classList.toggle('open');
+}
+function closeSb(){
+  ['sbS','sbT','sbA'].forEach(id=>document.getElementById(id)?.classList.remove('open'));
+  document.getElementById('mo').classList.remove('open');
+}
+
+// ═══════════════════════════════════
+//  STUDENT
+// ═══════════════════════════════════
+function initStu(){
+  document.getElementById('sName').textContent=CU.first+' '+CU.last;
+  // reset nav
+  document.querySelectorAll('#sbS .ni-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('#sbS .ni-item')[0].classList.add('active');
+  document.querySelectorAll('#pgStudent .sp').forEach(p=>p.classList.remove('show'));
+  document.getElementById('sDash').classList.add('show');
+  renderSDash();
+}
+
+function sGo(page,el){
+  document.querySelectorAll('#pgStudent .sp').forEach(p=>p.classList.remove('show'));
+  document.getElementById(page).classList.add('show');
+  document.querySelectorAll('#sbS .ni-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  if(page==='sDash')renderSDash();
+  if(page==='sBrowse')renderTutors();
+  if(page==='sBooks')renderSBks('upcoming');
+  if(page==='sProf')renderSProf();
+  closeSb();
+}
+
+function renderSDash(){
+  const bks=DB.bookings.filter(b=>b.sid===CU.id);
+  const up=bks.filter(b=>b.status==='upcoming');
+  const done=bks.filter(b=>b.status==='completed');
+  document.getElementById('sGreet').textContent=`Good to see you, ${CU.first}! 👋`;
+  document.getElementById('sStats').innerHTML=`
+    <div class="stat"><div class="stat-lbl">Upcoming</div><div class="stat-val">${up.length}</div><div class="stat-note">sessions booked</div></div>
+    <div class="stat"><div class="stat-lbl">Completed</div><div class="stat-val">${done.length}</div><div class="stat-note">sessions done</div></div>
+    <div class="stat"><div class="stat-lbl">Tutors</div><div class="stat-val">${[...new Set(bks.map(b=>b.tid))].length}</div><div class="stat-note">worked with</div></div>
+  `;
+  document.getElementById('sUp').innerHTML=up.length?up.slice(0,4).map(b=>{
+    const t=U(b.tid);
+    return`<div class="ri"><div><div class="ri-main">${t.first} ${t.last}</div><div class="ri-sub">${fmtD(b.date)} · ${b.time}</div></div><span class="badge b-upcoming">Upcoming</span></div>`;
+  }).join(''): emptyHtml('📅','No upcoming sessions yet.');
+  document.getElementById('sNotif').innerHTML=`<div class="nl">
+    ${up.length?`<div class="nitem"><div class="nicon">📅</div><div><div>You have <strong>${up.length} upcoming session${up.length>1?'s':''}</strong></div><div class="ntime">Don't miss them!</div></div></div>`:''}
+    <div class="nitem"><div class="nicon">✨</div><div><div>New tutors available</div><div class="ntime">Check the Browse section</div></div></div>
+    <div class="nitem"><div class="nicon">🎯</div><div><div>Complete your profile</div><div class="ntime">Add phone for reminders</div></div></div>
+  </div>`;
+}
+
+function approvedTutors(){return DB.users.filter(u=>u.role==='tutor'&&u.vs==='approved');}
+
+function renderTutors(){
+  const q=(document.getElementById('srQ')?.value||'').toLowerCase();
+  const subj=document.getElementById('srSub')?.value||'';
+  const sort=document.getElementById('srSort')?.value||'';
+  const sel=document.getElementById('srSub');
+  if(sel&&sel.options.length<=1){
+    [...new Set(approvedTutors().map(t=>t.sub))].forEach(s=>{sel.add(new Option(s,s));});
+  }
+  let list=approvedTutors();
+  if(q)list=list.filter(t=>(t.first+' '+t.last+' '+(t.sub||'')).toLowerCase().includes(q));
+  if(subj)list=list.filter(t=>t.sub===subj);
+  if(sort==='pa')list.sort((a,b)=>a.rate-b.rate);
+  if(sort==='pd')list.sort((a,b)=>b.rate-a.rate);
+  const grid=document.getElementById('tutGrid');
+  if(!list.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="ei">🔍</div><p>No tutors found.</p></div>`;return;}
+  grid.innerHTML=list.map(t=>`
+    <div class="tc" onclick="openBook('${t.id}')">
+      <div class="tc-av" style="background:${color(t)}">${init(t)}</div>
+      <div class="tc-name">${t.first} ${t.last}</div>
+      <div class="tc-subj">${t.sub||''}</div>
+      <div class="tc-stars">★★★★★ <span class="tg-muted" style="font-size:11px">(${4+Math.floor(Math.random()*12)} reviews)</span></div>
+      <div class="tc-bio">${(t.bio||'').substring(0,90)}${(t.bio?.length||0)>90?'...':''}</div>
+      <div class="tc-tags">${(t.tags||[]).map(g=>`<span class="tag">${g}</span>`).join('')}</div>
+      <div class="tc-foot"><div class="tc-rate">₹${t.rate}<span>/hr</span></div><button class="btn btn-gold btn-sm" onclick="event.stopPropagation();openBook('${t.id}')">Book</button></div>
+    </div>`).join('');
+}
+
+function openBook(tid){
+  bkTid=tid;bkSlot=null;
+  const t=U(tid);
+  document.getElementById('bkTitle').textContent=`Book with ${t.first} ${t.last}`;
+  document.getElementById('bkSub').textContent=`${t.sub||''} · ₹${t.rate}/hr`;
+  document.getElementById('bkDate').value='';
+  document.getElementById('bkDate').min=new Date().toISOString().split('T')[0];
+  document.getElementById('bkNotes').value='';
+  document.getElementById('bkErr').textContent='';
+  document.getElementById('sg').innerHTML='<p class="tg-muted" style="font-size:12px">Pick a date first</p>';
+  openOv('ovBook');
+}
+
+function loadSlots(){
+  const date=document.getElementById('bkDate').value;
+  if(!date)return;
+  bkSlot=null;
+  const taken=DB.bookings.filter(b=>b.tid===bkTid&&b.date===date&&b.status!=='cancelled').map(b=>b.time);
+  document.getElementById('sg').innerHTML=SLOTS.map(s=>{
+    const ok=!taken.includes(s);
+    return`<div class="slot${ok?'':' taken'}" onclick="${ok?`pickSlot(this,'${s}')`:''}">${s}</div>`;
+  }).join('');
+}
+
+function pickSlot(el,time){
+  document.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));
+  el.classList.add('sel');bkSlot=time;
+}
+
+function confirmBook(){
+  const date=document.getElementById('bkDate').value;
+  const notes=document.getElementById('bkNotes').value;
+  document.getElementById('bkErr').textContent='';
+  if(!date){document.getElementById('bkErr').textContent='Please select a date.';return;}
+  if(!bkSlot){document.getElementById('bkErr').textContent='Please select a time slot.';return;}
+  if(DB.bookings.find(b=>b.sid===CU.id&&b.date===date&&b.time===bkSlot&&b.status!=='cancelled')){document.getElementById('bkErr').textContent='You already have a session at this time.';return;}
+  DB.bookings.push({id:DB.nid(),sid:CU.id,tid:bkTid,date,time:bkSlot,status:'upcoming',notes,created:ago(0)});
+  closeOv('ovBook');toast('Session booked! 🎉','ok');
+  sGo('sBooks',document.querySelectorAll('#sbS .ni-item')[2]);
+}
+
+function renderSBks(f){
+  sBkF=f;
+  let bks=DB.bookings.filter(b=>b.sid===CU.id);
+  if(f==='upcoming')bks=bks.filter(b=>b.status==='upcoming');
+  if(f==='completed')bks=bks.filter(b=>b.status==='completed'||b.status==='cancelled');
+  const tb=document.getElementById('sBkTb');
+  if(!bks.length){tb.innerHTML=`<tr><td colspan="6">${emptyHtml('📅','No bookings found.')}</td></tr>`;return;}
+  tb.innerHTML=bks.map(b=>{
+    const t=U(b.tid);
+    const act=b.status==='upcoming'?`<button class="btn btn-red btn-xs" onclick="cancelBk('${b.id}','s')">Cancel</button>`:'—';
+    return`<tr><td><strong>${t.first} ${t.last}</strong></td><td>${t.sub||''}</td><td>${fmtD(b.date)}</td><td>${b.time}</td><td><span class="badge b-${b.status}">${b.status}</span></td><td>${act}</td></tr>`;
+  }).join('');
+}
+
+function sBkTab(f,el){document.querySelectorAll('#sBooks .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderSBks(f);}
+
+function cancelBk(id,who){
+  if(!confirm('Cancel this booking?'))return;
+  DB.bookings.find(b=>b.id===id).status='cancelled';
+  toast('Booking cancelled.','info');
+  if(who==='s')renderSBks(sBkF);else renderTSess(tSF);
+}
+
+function renderSProf(){
+  document.getElementById('sAv').textContent=init(CU);document.getElementById('sAv').style.background=color(CU);
+  document.getElementById('sPName').textContent=CU.first+' '+CU.last;
+  document.getElementById('sPEmail').textContent=CU.email;
+  document.getElementById('sEF').value=CU.first;document.getElementById('sEL').value=CU.last||'';
+  document.getElementById('sEE').value=CU.email;document.getElementById('sEPh').value=CU.phone||'';
+}
+
+function saveSP(){
+  CU.first=document.getElementById('sEF').value.trim()||CU.first;
+  CU.last=document.getElementById('sEL').value.trim();
+  CU.email=document.getElementById('sEE').value.trim()||CU.email;
+  CU.phone=document.getElementById('sEPh').value.trim();
+  document.getElementById('sName').textContent=CU.first+' '+CU.last;
+  renderSProf();toast('Profile saved!','ok');
+}
+
+// ═══════════════════════════════════
+//  TUTOR
+// ═══════════════════════════════════
+function initTut(){
+  document.getElementById('tName').textContent=CU.first+' '+CU.last;
+  document.querySelectorAll('#sbT .ni-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('#sbT .ni-item')[0].classList.add('active');
+  document.querySelectorAll('#pgTutor .sp').forEach(p=>p.classList.remove('show'));
+  document.getElementById('tDash').classList.add('show');
+  renderTDash();
+}
+
+function tGo(page,el){
+  document.querySelectorAll('#pgTutor .sp').forEach(p=>p.classList.remove('show'));
+  document.getElementById(page).classList.add('show');
+  document.querySelectorAll('#sbT .ni-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  if(page==='tDash')renderTDash();
+  if(page==='tReqs')renderTReqs();
+  if(page==='tSess')renderTSess('upcoming');
+  if(page==='tEarn')renderTEarn();
+  if(page==='tProf')renderTProf();
+  closeSb();
+}
+
+function renderTDash(){
+  const vs=CU.vs;
+  const vm={pending:{cls:'pending',icon:'⏳',title:'Validation Pending',msg:"Your profile is under admin review. You'll appear to students once approved."},
+    approved:{cls:'approved',icon:'✅',title:'Profile Approved',msg:"You're verified and visible to students. Keep it up!"},
+    rejected:{cls:'rejected',icon:'❌',title:'Application Rejected',msg:"Your application was not approved. Contact support for details."}};
+  const v=vm[vs];
+  document.getElementById('tValBan').innerHTML=v?`<div class="vb ${v.cls}"><div class="vb-icon">${v.icon}</div><div class="vb-text"><strong>${v.title}</strong><small>${v.msg}</small></div></div>`:'';
+  const bks=DB.bookings.filter(b=>b.tid===CU.id);
+  const pend=bks.filter(b=>b.status==='pending');
+  const up=bks.filter(b=>b.status==='upcoming');
+  const done=bks.filter(b=>b.status==='completed');
+  const earn=done.length*(CU.rate||0);
+  const rd=document.getElementById('rDot');if(rd)rd.style.display=pend.length?'inline-block':'none';
+  document.getElementById('tStats').innerHTML=`
+    <div class="stat"><div class="stat-lbl">Pending</div><div class="stat-val">${pend.length}</div><div class="stat-note">requests</div></div>
+    <div class="stat"><div class="stat-lbl">Upcoming</div><div class="stat-val">${up.length}</div><div class="stat-note">sessions</div></div>
+    <div class="stat"><div class="stat-lbl">Completed</div><div class="stat-val">${done.length}</div><div class="stat-note">sessions</div></div>
+    <div class="stat"><div class="stat-lbl">Earnings</div><div class="stat-val" style="font-size:22px">₹${earn.toLocaleString()}</div></div>
+  `;
+  document.getElementById('tPend').innerHTML=pend.length?pend.slice(0,4).map(b=>{
+    const s=U(b.sid);
+    return`<div class="ri"><div><div class="ri-main">${s.first} ${s.last}</div><div class="ri-sub">${fmtD(b.date)} · ${b.time}</div></div><div class="abtns"><button class="btn btn-green btn-xs" onclick="respond('${b.id}','upcoming')">✓ Accept</button><button class="btn btn-red btn-xs" onclick="respond('${b.id}','cancelled')">✕</button></div></div>`;
+  }).join(''):emptyHtml('📨','No pending requests');
+  document.getElementById('tUp').innerHTML=up.length?up.slice(0,4).map(b=>{
+    const s=U(b.sid);
+    return`<div class="ri"><div><div class="ri-main">${s.first} ${s.last}</div><div class="ri-sub">${fmtD(b.date)} · ${b.time}</div></div><span class="badge b-upcoming">Upcoming</span></div>`;
+  }).join(''):emptyHtml('📅','No upcoming sessions');
+}
+
+function renderTReqs(){
+  const bks=DB.bookings.filter(b=>b.tid===CU.id);
+  const tb=document.getElementById('tReqTb');
+  if(!bks.length){tb.innerHTML=`<tr><td colspan="6">${emptyHtml('📨','No requests yet.')}</td></tr>`;return;}
+  tb.innerHTML=bks.map(b=>{
+    const s=U(b.sid);
+    let act='—';
+    if(b.status==='pending')act=`<div class="abtns"><button class="btn btn-green btn-xs" onclick="respond('${b.id}','upcoming')">Accept</button><button class="btn btn-red btn-xs" onclick="respond('${b.id}','cancelled')">Decline</button></div>`;
+    else if(b.status==='upcoming')act=`<button class="btn btn-red btn-xs" onclick="cancelBk('${b.id}','t')">Cancel</button>`;
+    return`<tr><td><strong>${s.first} ${s.last}</strong></td><td>${fmtD(b.date)}</td><td>${b.time}</td><td>${b.notes||'—'}</td><td><span class="badge b-${b.status}">${b.status}</span></td><td>${act}</td></tr>`;
+  }).join('');
+}
+
+function respond(id,status){
+  DB.bookings.find(b=>b.id===id).status=status;
+  toast(status==='upcoming'?'Booking accepted! ✓':'Booking declined.',status==='upcoming'?'ok':'info');
+  renderTReqs();renderTDash();
+}
+
+function renderTSess(f){
+  tSF=f;
+  let bks=DB.bookings.filter(b=>b.tid===CU.id);
+  if(f==='upcoming')bks=bks.filter(b=>b.status==='upcoming');
+  else bks=bks.filter(b=>b.status==='completed'||b.status==='cancelled');
+  const tb=document.getElementById('tSessTb');
+  if(!bks.length){tb.innerHTML=`<tr><td colspan="6">${emptyHtml('📅','No sessions.')}</td></tr>`;return;}
+  tb.innerHTML=bks.map(b=>{
+    const s=U(b.sid);
+    const e=b.status==='completed'?`<span class="tg-green">+₹${(CU.rate||0).toLocaleString()}</span>`:'—';
+    return`<tr><td><strong>${s.first} ${s.last}</strong></td><td>${fmtD(b.date)}</td><td>${b.time}</td><td>${b.notes||'—'}</td><td><span class="badge b-${b.status}">${b.status}</span></td><td>${e}</td></tr>`;
+  }).join('');
+}
+
+function tSTab(f,el){document.querySelectorAll('#tSess .tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderTSess(f);}
+
+function renderTEarn(){
+  const done=DB.bookings.filter(b=>b.tid===CU.id&&b.status==='completed');
+  const total=done.length*(CU.rate||0);
+  const mo=new Date().toISOString().slice(0,7);
+  const moEarn=done.filter(b=>b.date?.startsWith(mo)).length*(CU.rate||0);
+  document.getElementById('tEStats').innerHTML=`
+    <div class="stat"><div class="stat-lbl">Total Earned</div><div class="stat-val" style="font-size:22px">₹${total.toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-lbl">This Month</div><div class="stat-val" style="font-size:22px">₹${moEarn.toLocaleString()}</div></div>
+    <div class="stat"><div class="stat-lbl">Sessions</div><div class="stat-val">${done.length}</div></div>
+    <div class="stat"><div class="stat-lbl">Rate</div><div class="stat-val" style="font-size:22px">₹${CU.rate||0}</div><div class="stat-note">per hour</div></div>
+  `;
+  document.getElementById('tEList').innerHTML=done.length?done.map(b=>{
+    const s=U(b.sid);
+    return`<div class="ri"><div><div class="ri-main">${s.first} ${s.last}</div><div class="ri-sub">${fmtD(b.date)} · ${b.time}</div></div><span class="tg-green" style="font-weight:600">+₹${(CU.rate||0).toLocaleString()}</span></div>`;
+  }).join(''):emptyHtml('💰','No completed sessions yet.');
+}
+
+function renderTProf(){
+  document.getElementById('tAv').textContent=init(CU);document.getElementById('tAv').style.background=color(CU);
+  document.getElementById('tPName').textContent=CU.first+' '+CU.last;
+  document.getElementById('tPSubj').textContent=CU.sub||'—';
+  const bm={pending:'b-pending',approved:'b-approved',rejected:'b-rejected'};
+  document.getElementById('tPBadge').innerHTML=`<span class="badge ${bm[CU.vs]||''}">${CU.vs||'—'}</span>`;
+  document.getElementById('tEF').value=CU.first;document.getElementById('tEL').value=CU.last||'';
+  document.getElementById('tES').value=CU.sub||'';document.getElementById('tER').value=CU.rate||500;
+  document.getElementById('tEX').value=CU.exp||1;document.getElementById('tEB').value=CU.bio||'';
+  document.getElementById('tET').value=(CU.tags||[]).join(', ');
+}
+
+function saveTProf(){
+  CU.first=document.getElementById('tEF').value.trim()||CU.first;
+  CU.last=document.getElementById('tEL').value.trim();
+  CU.sub=document.getElementById('tES').value.trim()||CU.sub;
+  CU.rate=parseInt(document.getElementById('tER').value)||CU.rate;
+  CU.exp=parseInt(document.getElementById('tEX').value)||CU.exp;
+  CU.bio=document.getElementById('tEB').value;
+  CU.tags=document.getElementById('tET').value.split(',').map(t=>t.trim()).filter(Boolean);
+  document.getElementById('tName').textContent=CU.first+' '+CU.last;
+  renderTProf();toast('Profile saved!','ok');
+}
+
+// ═══════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════
+function initAdm(){
+  document.querySelectorAll('#sbA .ni-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('#sbA .ni-item')[0].classList.add('active');
+  document.querySelectorAll('#pgAdmin .sp').forEach(p=>p.classList.remove('show'));
+  document.getElementById('aDash').classList.add('show');
+  renderADash();
+}
+
+function aGo(page,el){
+  document.querySelectorAll('#pgAdmin .sp').forEach(p=>p.classList.remove('show'));
+  document.getElementById(page).classList.add('show');
+  document.querySelectorAll('#sbA .ni-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  if(page==='aDash')renderADash();
+  if(page==='aVal')renderAVal();
+  if(page==='aTuts')renderATuts();
+  if(page==='aStus')renderAStus();
+  if(page==='aBks')renderABks();
+  closeSb();
+}
+
+function renderADash(){
+  const tutors=DB.users.filter(u=>u.role==='tutor');
+  const students=DB.users.filter(u=>u.role==='student');
+  const pend=tutors.filter(u=>u.vs==='pending');
+  const ad=document.getElementById('aDot');if(ad)ad.style.display=pend.length?'inline-block':'none';
+  document.getElementById('aStats').innerHTML=`
+    <div class="stat"><div class="stat-lbl">Total Tutors</div><div class="stat-val">${tutors.length}</div><div class="stat-note">${tutors.filter(u=>u.vs==='approved').length} approved</div></div>
+    <div class="stat"><div class="stat-lbl">Students</div><div class="stat-val">${students.length}</div></div>
+    <div class="stat"><div class="stat-lbl">Pending</div><div class="stat-val tg-gold">${pend.length}</div><div class="stat-note">need review</div></div>
+    <div class="stat"><div class="stat-lbl">Bookings</div><div class="stat-val">${DB.bookings.length}</div></div>
+  `;
+  document.getElementById('aPend').innerHTML=pend.length?pend.map(t=>`
+    <div class="ri"><div><div class="ri-main">${t.first} ${t.last}</div><div class="ri-sub">${t.sub||'—'} · ${t.exp||'?'} yrs · ₹${t.rate||'?'}/hr</div></div>
+    <div class="abtns"><button class="btn btn-green btn-xs" onclick="validate('${t.id}','approved')">Approve</button><button class="btn btn-red btn-xs" onclick="validate('${t.id}','rejected')">Reject</button></div></div>
+  `).join(''):emptyHtml('✅','All caught up!');
+  const recent=DB.bookings.slice(-5).reverse();
+  document.getElementById('aRecent').innerHTML=recent.length?recent.map(b=>{
+    const s=U(b.sid);const t=U(b.tid);
+    return`<div class="ri"><div><div class="ri-main">${s.first} → ${t.first}</div><div class="ri-sub">${fmtD(b.date)}</div></div><span class="badge b-${b.status}">${b.status}</span></div>`;
+  }).join(''):emptyHtml('📋','No bookings yet.');
+}
+
+function validate(id,status){
+  const t=DB.users.find(u=>u.id===id);t.vs=status;
+  toast(`${t.first} ${status==='approved'?'approved ✓':'rejected.'}`,status==='approved'?'ok':'info');
+  renderAVal();renderADash();
+}
+
+function renderAVal(){
+  const tutors=DB.users.filter(u=>u.role==='tutor');
+  document.getElementById('aValTb').innerHTML=tutors.map(t=>{
+    let act=t.vs==='pending'
+      ?`<div class="abtns"><button class="btn btn-green btn-xs" onclick="validate('${t.id}','approved')">Approve</button><button class="btn btn-red btn-xs" onclick="validate('${t.id}','rejected')">Reject</button></div>`
+      :`<button class="btn btn-outline btn-xs" onclick="resetT('${t.id}')">Reset</button>`;
+    return`<tr><td><strong>${t.first} ${t.last}</strong><br><span class="tg-muted" style="font-size:11px">${t.email}</span></td><td>${t.sub||'—'}</td><td>₹${t.rate||'—'}/hr</td><td>${t.exp||'?'} yrs</td><td style="max-width:150px;font-size:12px;color:#7a7265">${(t.bio||'').substring(0,60)}${(t.bio?.length||0)>60?'...':''}</td><td><span class="badge b-${t.vs||'pending'}">${t.vs||'pending'}</span></td><td>${act}</td></tr>`;
+  }).join('');
+}
+
+function resetT(id){DB.users.find(u=>u.id===id).vs='pending';toast('Reset to pending.','info');renderAVal();}
+
+function renderATuts(){
+  document.getElementById('aTutTb').innerHTML=DB.users.filter(u=>u.role==='tutor').map(t=>{
+    const done=DB.bookings.filter(b=>b.tid===t.id&&b.status==='completed').length;
+    const earn=done*(t.rate||0);
+    const act=t.vs!=='approved'
+      ?`<button class="btn btn-green btn-xs" onclick="validate('${t.id}','approved')">Approve</button>`
+      :`<button class="btn btn-red btn-xs" onclick="validate('${t.id}','rejected')">Revoke</button>`;
+    return`<tr><td><strong>${t.first} ${t.last}</strong></td><td>${t.sub||'—'}</td><td>₹${t.rate||'—'}/hr</td><td>${done}</td><td>₹${earn.toLocaleString()}</td><td><span class="badge b-${t.vs||'pending'}">${t.vs||'pending'}</span></td><td>${act}</td></tr>`;
+  }).join('');
+}
+
+function renderAStus(){
+  document.getElementById('aStuTb').innerHTML=DB.users.filter(u=>u.role==='student').map(s=>{
+    const bks=DB.bookings.filter(b=>b.sid===s.id).length;
+    return`<tr><td><strong>${s.first} ${s.last}</strong></td><td>${s.email}</td><td>${bks}</td><td>${fmtD(s.joined)}</td></tr>`;
+  }).join('');
+}
+
+function renderABks(){
+  document.getElementById('aBkTb').innerHTML=DB.bookings.map(b=>{
+    const s=U(b.sid);const t=U(b.tid);
+    return`<tr><td><strong>${s.first} ${s.last}</strong></td><td>${t.first} ${t.last}</td><td>${t.sub||'—'}</td><td>${fmtD(b.date)}</td><td>${b.time}</td><td><span class="badge b-${b.status}">${b.status}</span></td></tr>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
